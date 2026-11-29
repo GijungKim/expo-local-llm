@@ -175,3 +175,7 @@ On 2026-11-26, two freshly generated Expo 58.1.0 / React Native 0.88.1 apps inst
 The signed SwiftPM Release build also weak-linked Foundation Models on arm64. On 2026-11-28, the installed app launched on a physical iPhone running iOS 27.2.1 and `generate()` returned “Hello!” from the system model.
 
 To recheck linkage for a SwiftPM release build, run `xcrun otool -arch all -l` on the executable inside the `.app`. The Foundation Models entry should use `LC_LOAD_WEAK_DYLIB` in each architecture.
+
+## 0.11.0 release preflight — 2026-11-28
+
+Based on `8e9a046`, with CI and native compilation passing. The clean prepublish build, bundle size check, lint, type checks, 169 JavaScript tests, and four Apple system-model checks passed. The npm tarball contains the SwiftPM manifest, CocoaPods spec, native sources, and compiled JavaScript and declarations. An isolated install typechecked the public API from the packed declarations. The iOS module sources and SwiftPM manifest match the code exercised in the build verification above.

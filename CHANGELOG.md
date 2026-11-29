@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.11.0 — 2026-11-28
 
 - Support Expo's iOS Swift Package Manager autolinking preview alongside CocoaPods. The SwiftPM path requires `expo` 58.0.19 or later.
 
