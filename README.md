@@ -125,6 +125,8 @@ If the project targets an iOS version below 16.4, the build fails with `module '
 
 For setup failures, unavailable models and unsupported features, see [troubleshooting](docs/troubleshooting.md).
 
+The npm package supports CocoaPods and the Expo SwiftPM preview. The SwiftPM path requires `expo` 58.0.19 or later for direct `Package.swift` autolinking. We verified both build paths on `expo` 58.1.0. [Expo SwiftPM preview](https://expo.dev/changelog/sdk-58#swift-package-manager-builds) · [Build verification record](docs/release-verification.md#ios-swiftpm-build-verification)
+
 ### Xcode 27 requires scene support
 
 Apps built with the iOS 27 SDK must adopt the UIKit scene lifecycle, or UIKit stops them at launch before any JavaScript runs. Expo SDK 58 apps adopt it by default, so there is nothing to set. Expo SDK 57 apps opt in through `expo-build-properties` (Expo `57.0.23`+, `expo-build-properties` `57.0.20`+):
