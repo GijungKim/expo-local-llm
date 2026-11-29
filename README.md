@@ -125,7 +125,7 @@ If the project targets an iOS version below 16.4, the build fails with `module '
 
 For setup failures, unavailable models and unsupported features, see [troubleshooting](docs/troubleshooting.md).
 
-The npm package supports CocoaPods and the Expo SwiftPM preview. The SwiftPM path requires `expo` 58.0.19 or later for direct `Package.swift` autolinking. We verified both build paths on `expo` 58.1.0. [Expo SwiftPM preview](https://expo.dev/changelog/sdk-58#swift-package-manager-builds) · [Build verification record](docs/release-verification.md#ios-swiftpm-build-verification)
+SwiftPM support starts in `expo-local-llm` 0.11.0. It requires `expo` 58.0.19 or later and an iOS project configured for Expo's SwiftPM preview. We verified both SwiftPM and CocoaPods builds on `expo` 58.1.0. [Expo SwiftPM preview](https://expo.dev/changelog/sdk-58#swift-package-manager-builds) · [Build verification record](docs/release-verification.md#ios-swiftpm-build-verification)
 
 ### Xcode 27 requires scene support
 
