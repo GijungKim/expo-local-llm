@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Support Expo's iOS Swift Package Manager autolinking preview alongside CocoaPods. The SwiftPM path requires `expo` 58.0.19 or later.
+
 ## 0.10.0 — 2026-11-05
 
 - Set Android’s `experimental` capability to `false`; retain the field as an integration maturity indicator. Hardware verification remains documented separately.
