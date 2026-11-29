@@ -3,7 +3,7 @@ import { gzipSync } from 'node:zlib';
 
 import packageJson from '../package.json' with { type: 'json' };
 
-const bunVersion = '1.4.4';
+const bunVersion = '1.4.5';
 if (Bun.version !== bunVersion) {
   throw new Error(`Size measurement requires Bun ${bunVersion}; found ${Bun.version}.`);
 }
