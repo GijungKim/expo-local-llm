@@ -5,15 +5,11 @@
 [![Native compile](https://github.com/GijungKim/expo-local-llm/actions/workflows/native.yml/badge.svg)](https://github.com/GijungKim/expo-local-llm/actions/workflows/native.yml)
 [![License: MIT](https://img.shields.io/npm/l/expo-local-llm)](LICENSE)
 
-**On-device AI. No bundled model weights. No additional npm runtime dependencies.**
+**On-device AI for Expo apps, with one React hook.**
 
-Use system-provided models in Expo apps: Apple Foundation Models on iOS 26+ and Gemini Nano on Android. Generate text, stream it into a component, extract typed objects and call tools, with no API key.
+Use `useLocalLLM()` to check model readiness, stream responses into your UI, and cancel an active stream. In iOS JSON mode, render typed fields as they arrive and get a schema-validated object when generation finishes.
 
-The full JavaScript API measures approximately **17.8 kB minified / 6.0 kB gzipped**, excluding external dependencies and native code.[^js-size]
-
-Inference stays on the device, with no cloud fallback. Once the model is ready, generation works offline; initial model provisioning or downloads may require network access and device storage. Tool handlers you write may also access the network.
-
-[^js-size]: Measured from the built package entry point with Bun 1.4.5: a minified browser-target ESM bundle, all public exports retained, packages external, and default `node:zlib` gzip compression. Sizes use decimal kB. This standalone JS measurement excludes Expo, React, React Native, native SDKs (including Android ML Kit), and model assets; it is not a Metro/Hermes or installed-app size measurement. Reproduce with `bun run build && bun run check:size`. CI enforces budgets of 18,000 minified bytes and 6,200 gzip bytes.
+Inference runs on Apple Foundation Models (iOS 26+) or Gemini Nano (Android), with no cloud fallback, API key, or bundled model weights. Generation works offline once the model is ready. Initial downloads and your app's tool handlers may use the network.
 
 [Setup](#quick-start) · [Usage](#usage) · [API reference](docs/api.md) · [Troubleshooting](docs/troubleshooting.md) · [Changelog](CHANGELOG.md)
 
@@ -21,17 +17,16 @@ Inference stays on the device, with no cloud fallback. Once the model is ready, 
 
 | | iOS 26+ (Foundation Models) | Android (Gemini Nano) |
 |---|---|---|
-| Text generation and streaming | ✅ Verified on device | ✅ Implemented |
-| Image prompts | iOS 27+, Xcode 27+, and a ready vision-capable system model | ✅ Up to eight images; requires model vision support |
-| Structured results (`generateObject`) | ✅ Native constraints + JS validation | ✅ JS schema validation and bounded repair |
-| Native schema constraints | ✅ Runtime schemas | Unavailable for runtime schemas in ML Kit; automatic mode uses validation instead |
-| Tool calling (validated primitive arguments) | ✅ Schema-constrained | ✅ Native tools; selected model must advertise function calling |
-| Stable error codes | ✅ | ✅ |
+| Text generation and streaming | Verified on device | Implemented |
+| Image prompts | iOS 27+, Xcode 27+, and a ready vision-capable system model | Up to eight images, with model vision support |
+| One-shot typed results (`generateObject`) | Native constraints and JS validation | JS schema validation and bounded repair |
+| [Typed object streaming](#structured-output-in-the-hook) | `streamedObject` exposes partial fields as they arrive | One-shot typed results via `generateObject()` |
+| Tool calling (validated primitive arguments) | Schema-constrained | Native tools when the selected model advertises function calling |
 | Model download | Managed by the OS | `downloadModel()` with progress |
 
-**Checkmarks indicate implemented features, not hardware certification.** Android session behavior is covered by automated tests, and real SDK image requests are tested on an emulator. Gemini Nano inference has not yet been validated on eligible hardware. See the [verification record](docs/release-verification.md) for evidence and remaining device checks.
+Android verification covers automated session tests and SDK image requests on an emulator. Gemini Nano inference on eligible hardware is still pending. [Verification record](docs/release-verification.md)
 
-Unsupported features fail with a clear error instead of degrading silently. `getCapabilities()` reports integration support, including the path selected by `objectGenerationMode`; `getModelReadiness()` reports selected-model readiness and tool support. `structuredOutput` continues to describe native constrained output only. See [how this library is verified](#how-this-library-is-verified).
+`getCapabilities()` reports integration support and the default `generateObject()` mode. `getModelReadiness()` checks the selected model's availability and tool support. [API reference](docs/api.md)
 
 ## Quick start
 
@@ -393,22 +388,15 @@ The [complete API reference](docs/api.md) covers configuration, return types, ev
 
 ## Choosing this library
 
-Choose `expo-local-llm` for a small, Expo-first API around system-provided language models: short text generation, classification, extraction, and streaming interfaces on supported devices. You do not select or distribute model weights.
+The package adds no npm runtime dependencies. Its standalone JavaScript bundle is **about 18.0 kB minified / 6.1 kB gzipped**. That measurement retains all public exports and excludes external dependencies, native code, model assets, and Metro/Hermes packaging. Reproduce it with Bun 1.4.5 using `bun run build && bun run check:size`.
 
-If you need downloadable models, embeddings, speech, or an AI SDK provider interface, evaluate a broader runtime such as [React Native AI](https://github.com/callstackincubator/ai). Check its current provider documentation for platform requirements. This library does not implement those capabilities or automatically route requests to a cloud model.
+Existing React Native apps can also use the library with Expo Modules installed. [Expo Modules setup](https://docs.expo.dev/bare/installing-expo-modules/)
 
-### Why an Expo module?
+### Alternatives by use case
 
-The [Expo Modules API](https://docs.expo.dev/modules/overview/) fits OS-provided AI APIs well:
-
-- **Native session objects** — Expo's `SharedObject` and class DSL expose instance methods and session-scoped events directly to JavaScript.
-- **Lifecycle integration** — native cleanup hooks support cancellation and resource release. `generate()` releases its session automatically; consumers of `createLLMSession()` must call `release()` when finished.
-- **Swift and Kotlin** — both implementations use a consistent module definition style, without adding a separate inference engine.
-- **Expo build workflows** — autolinking integrates with prebuild, local development builds, and EAS Build.
-
-Expo supplies the native integration and build workflow. Model behavior and device eligibility still come from the platform backend.
-
-Existing React Native apps can use this library after [installing Expo Modules support](https://docs.expo.dev/bare/installing-expo-modules/). Expo-first does not mean Expo-only.
+- For macOS, compatible desktop browsers, or per-request tool approval, see [Expo's `expo-ai`](https://github.com/expo/expo/blob/sdk-58/docs/pages/versions/v58.0.0/sdk/ai.mdx).
+- For downloadable models, speech, vision, or embeddings, see [`expo-ai-kit`](https://expo-ai-kit.dev/).
+- For on-device providers that work with the Vercel AI SDK, see [Callstack's React Native AI](https://www.react-native-ai.dev/docs).
 
 ## Used by
 
