@@ -165,3 +165,13 @@ The package now reports `experimental: false` for both integrations. This is a p
 ## 0.10.0 release preflight — 2026-11-05
 
 Based on merged PR #83 (`5525dda`), with all four CI checks passing. Local lint, anti-slop rule tests, build-script tests, knip, all 169 JS tests, source/type-fixture checks, clean prepublish build, and bundle size passed. All four Apple system-model checks passed again. Packed artifact inventory excludes examples, test sources, and native build outputs; an isolated consumer installed the tarball with lifecycle scripts disabled and typechecked automatic generation, inferred enum values, and the new capability field. This does not establish Android inference or the JS automatic path on hardware.
+
+## iOS SwiftPM build verification
+
+On 2026-11-26, two freshly generated Expo 58.1.0 / React Native 0.88.1 apps installed the same locally packed `expo-local-llm` tarball. Xcode 27.1 built Release apps at an iOS 16.4 deployment target through Expo SwiftPM and CocoaPods 1.17.0. Expo's SwiftPM plugin reported that it used the checked-in manifest directly. Both apps launched on an iPhone 18 Pro simulator running iOS 27.2 and returned a greeting from `generate()` with Apple Intelligence available on the host.
+
+`otool` reported `LC_LOAD_WEAK_DYLIB` for Foundation Models in the arm64 and x86_64 slices of both simulator executables. A launch below iOS 26 remains pending because Xcode could not download a pre-iOS 26 simulator runtime on this host.
+
+The signed SwiftPM Release build also weak-linked Foundation Models on arm64. On 2026-11-28, the installed app launched on a physical iPhone running iOS 27.2.1 and `generate()` returned “Hello!” from the system model.
+
+To recheck linkage for a SwiftPM release build, run `xcrun otool -arch all -l` on the executable inside the `.app`. The Foundation Models entry should use `LC_LOAD_WEAK_DYLIB` in each architecture.
