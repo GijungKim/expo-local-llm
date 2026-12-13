@@ -18,8 +18,7 @@
             "deploymentTarget": "16.4"
           },
           "android": {
-            "minSdkVersion": 26,
-            "kotlinVersion": "2.3.0"
+            "minSdkVersion": 26
           }
         }
       ],

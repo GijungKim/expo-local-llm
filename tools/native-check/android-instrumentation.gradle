@@ -1,4 +1,4 @@
-// Standalone instrumentation APKs include the SDK 58 example's dependency graph.
+// Standalone instrumentation APKs include the example's dependency graph.
 // Its AndroidX/Expo AAR metadata requires a newer compile SDK than the library's
 // own sources. Apply only to connected tests; production keeps its SDK 35 floor.
 allprojects {

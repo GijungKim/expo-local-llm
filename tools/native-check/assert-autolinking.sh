@@ -33,8 +33,10 @@ if (!entry) {
 
 if (platform === 'ios') {
   const hasPod = entry.pods?.some((pod) => pod.podName === 'ExpoLocalLlm');
+  // SDK 59 qualifies Swift classes with their module to avoid name collisions.
   const hasModule = entry.modules?.some(
-    (module) => module.class === 'ExpoLocalLlmModule'
+    (module) => module.class === 'ExpoLocalLlm::ExpoLocalLlmModule' ||
+      module.class === 'ExpoLocalLlmModule'
   );
   if (!hasPod || !hasModule) {
     throw new Error('ExpoLocalLlm pod or ExpoLocalLlmModule is absent from Apple resolution');
