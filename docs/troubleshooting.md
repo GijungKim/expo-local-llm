@@ -103,7 +103,7 @@ For Android structured extraction, use `generateObject(prompt, { schema })`. Its
 
 ## Android Kotlin metadata error after upgrading
 
-Version 0.9.0 requires Kotlin 2.3.0+ for ML Kit Prompt beta5 and Schema alpha2, including text-only apps. In an Expo prebuild app, set `expo-build-properties`' Android `kotlinVersion` to `2.3.0` as shown in the [quick start](../README.md#quick-start). In a maintained native project, update the Kotlin Gradle plugin. Regenerate the native project as appropriate for your app and rebuild; changing JavaScript or suppressing metadata checks does not update the compiler.
+Version 0.9.0 requires Kotlin 2.3.0+ for ML Kit Prompt beta5 and Schema alpha2, including text-only apps. On SDK 58, set `android.kotlinVersion` in `expo-build-properties` to `2.3.0` if needed. On SDK 59, remove that override. The plugin requires at least 2.3.21 and the default meets it. See the [quick start](../README.md#quick-start). In a maintained native project, update the Kotlin Gradle plugin. Regenerate the native project as appropriate for your app and rebuild; changing JavaScript or suppressing metadata checks does not update the compiler.
 
 ## Request rejected or output invalid
 

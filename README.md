@@ -46,13 +46,15 @@ Set the deployment targets the module needs in `app.json`:
         "expo-build-properties",
         {
           "ios": { "deploymentTarget": "16.4" },
-          "android": { "minSdkVersion": 26, "kotlinVersion": "2.3.0" }
+          "android": { "minSdkVersion": 26 }
         }
       ]
     ]
   }
 }
 ```
+
+SDK 59 uses Kotlin 2.3.21 by default. Remove any old `"kotlinVersion": "2.3.0"` override before upgrading. On SDK 58, add `"kotlinVersion": "2.3.0"` alongside `minSdkVersion` if your app still uses Kotlin 2.2.
 
 Build a development app, since stock Expo Go cannot load native modules:
 
@@ -102,7 +104,7 @@ The hook retains conversation history between requests. Use `reset()` for a new 
 
 ### Upgrading to 0.10.0
 
-All Android apps now require **Kotlin 2.3.0+**, including text-only apps; set `kotlinVersion` as shown above or update your native Kotlin Gradle plugin. Rebuild your iOS or Android app to include the new native image and tool APIs. An EAS Update alone cannot install them.
+All Android apps now require **Kotlin 2.3.0+**, including text-only apps. Follow the [SDK-specific setup](#quick-start) or update your native Kotlin Gradle plugin. Rebuild your iOS or Android app to include the new native image and tool APIs. An EAS Update alone cannot install them.
 
 Version 0.10.0 makes `generateObject()` automatic: iOS uses native constraints and Android uses validation with bounded repair. Pass `mode: 'constrained'` to require native constraints. Capability objects now require `objectGenerationMode`, and `experimental` is `false` for both integrations; device verification is documented separately. Hook/session `responseFormat: 'json'` remains iOS-only. See the [changelog](CHANGELOG.md).
 
@@ -112,7 +114,7 @@ Version 0.10.0 makes `generateObject()` automatic: iOS uses native constraints a
 |---|---|
 | iOS | iOS 26+ with Apple Intelligence enabled to generate. The module loads on iOS 16.4+ and reports `notEligible` below 26. The host project must target iOS 16.4+, and building needs Xcode 26.4 or newer. |
 | Android | `minSdkVersion` 26+ and Kotlin 2.3.0+ to compile ML Kit beta5. Generation needs an eligible Gemini Nano device; query readiness on the target device before offering generation. |
-| Expo SDK | 52+ peer range. The example app targets SDK 58 / React Native 0.88; the peer range is not a tested compatibility matrix. |
+| Expo SDK | 52+ peer range. The example app targets the SDK 59 preview / React Native 0.89; the peer range is not a tested compatibility matrix. |
 
 A native development build is required, built locally or with EAS Build. Installing or upgrading the package needs a new binary; EAS Update cannot add native code. An iPhone simulator can run Foundation Models when the host Mac has Apple Intelligence enabled; latency and thermals still need real hardware.
 
@@ -124,7 +126,7 @@ SwiftPM support starts in `expo-local-llm` 0.11.0. It requires `expo` 58.0.19 or
 
 ### Xcode 27 requires scene support
 
-Apps built with the iOS 27 SDK must adopt the UIKit scene lifecycle, or UIKit stops them at launch before any JavaScript runs. Expo SDK 58 apps adopt it by default, so there is nothing to set. Expo SDK 57 apps opt in through `expo-build-properties` (Expo `57.0.23`+, `expo-build-properties` `57.0.20`+):
+Apps built with the iOS 27 SDK must adopt the UIKit scene lifecycle, or UIKit stops them at launch before any JavaScript runs. Expo SDK 58 and 59 apps adopt it by default, so there is nothing to set. Expo SDK 57 apps opt in through `expo-build-properties` (Expo `57.0.23`+, `expo-build-properties` `57.0.20`+):
 
 ```json
 {
@@ -382,7 +384,7 @@ The [complete API reference](docs/api.md) covers configuration, return types, ev
 
 ## How this library is verified
 
-- **Code changes:** lint, unit tests, type-level tests, and a compile of a freshly generated Expo SDK 58 app on both platforms, with the iOS build using Xcode 26.4, the oldest supported toolchain. Android also runs JVM tests of the prompt assembly and error mapping.
+- **Code changes:** lint, unit tests, type-level tests, and a compile of a freshly generated Expo SDK 59 app on both platforms, with the iOS build using Xcode 26.4, the oldest supported toolchain. Android also runs JVM tests of the prompt assembly and error mapping.
 - **Against the real model:** [`tools/model-check`](tools/model-check/README.md) runs the library's Foundation Models code on a Mac with Apple Intelligence: constrained tool arguments, error-code mapping and schema-constrained output. The release checklist runs it before each release.
 - **On devices:** the [release verification record](docs/release-verification.md) lists the device/OS, package revision, and results for each recorded run, and leaves untested scenarios marked as pending rather than assumed.
 
