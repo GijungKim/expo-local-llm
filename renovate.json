@@ -43,14 +43,15 @@
     },
     {
       "matchPackageNames": [
-        "react-native"
+        "react-native",
+        "@react-native/jest-preset"
       ],
       "matchUpdateTypes": [
         "minor",
         "major"
       ],
       "enabled": false,
-      "description": "Pinned per Expo SDK; patch updates within the SDK's minor are fine, minors/majors land with SDK upgrades"
+      "description": "Pinned per Expo SDK, and the Jest preset must match React Native; patch updates within the SDK's minor are fine, minors/majors land with SDK upgrades"
     },
     {
       "matchPackageNames": [
