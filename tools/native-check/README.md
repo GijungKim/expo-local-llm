@@ -73,6 +73,11 @@ failures are hard CI failures.
 
 ## Local use
 
+On macOS 26 or later, run `tools/native-check/ios-schema.sh` to check the iOS
+schema builder and JSON ordering in isolation. It compiles the builder with
+Swift Testing and uses fixed `GeneratedContent` values. It needs no Expo
+project, simulator, model download or Apple Intelligence session.
+
 From the repository root:
 
 ```sh

@@ -55,6 +55,17 @@ export class LLMSession extends SharedObject<LLMSessionEvents> {
   rejectToolCall!: (callId: string, error: string) => void;
 }
 
+// Expo turns objects into unordered Swift dictionaries. Send one key list
+// per object in depth-first order, leaving the schema intact for older builds.
+function schemaOrder(schema: Schema, order: string[][] = []): string[][] {
+  order.push(Object.keys(schema));
+  for (let field of Object.values(schema)) {
+    while (field.type === "array") field = field.items;
+    if (field.type === "object") schemaOrder(field.properties, order);
+  }
+  return order;
+}
+
 export function createLLMSession(config: SessionConfig = {}): LLMSession {
   if (!ExpoLocalLlmModule) {
     throw new NativeModuleUnavailableError("createLLMSession");
@@ -92,6 +103,12 @@ export function createLLMSession(config: SessionConfig = {}): LLMSession {
   // Strip handler functions before passing to native — native doesn't need them
   const nativeConfig = {
     ...config,
+    schemaOrder:
+      nativePlatform.OS === "ios" &&
+      config.responseFormat === "json" &&
+      config.schema
+        ? schemaOrder(config.schema)
+        : undefined,
     tools: config.tools?.map(({ handler: _handler, ...rest }) => rest),
   };
   // SAFETY: the native module exposes `LLMSession` as an untyped shared-object

@@ -122,7 +122,7 @@ enum FoundationModelBridge {
   static func respond(
     session: Any,
     prompt: LocalPrompt,
-    schema: GenerationSchema,
+    schema: OutputSchema,
     includeSchemaInPrompt: Bool,
     options: FoundationModels.GenerationOptions
   ) async throws -> String {
@@ -133,7 +133,7 @@ enum FoundationModelBridge {
     if prompt.images.isEmpty {
       response = try await session.respond(
         to: prompt.text,
-        schema: schema,
+        schema: schema.generationSchema,
         includeSchemaInPrompt: includeSchemaInPrompt,
         options: options
       )
@@ -144,7 +144,7 @@ enum FoundationModelBridge {
       }
       response = try await session.respond(
         to: makePrompt(prompt),
-        schema: schema,
+        schema: schema.generationSchema,
         includeSchemaInPrompt: includeSchemaInPrompt,
         options: options
       )
@@ -152,7 +152,7 @@ enum FoundationModelBridge {
       throw ImageNotSupportedException()
       #endif
     }
-    return response.content.jsonString
+    return schema.json(from: response.content)
   }
 
   static func stream(
@@ -203,7 +203,7 @@ enum FoundationModelBridge {
   static func stream(
     session: Any,
     prompt: LocalPrompt,
-    schema: GenerationSchema,
+    schema: OutputSchema,
     includeSchemaInPrompt: Bool,
     options: FoundationModels.GenerationOptions
   ) -> StreamHandle<PartialSnapshot> {
@@ -218,7 +218,7 @@ enum FoundationModelBridge {
         if prompt.images.isEmpty {
           responseStream = session.streamResponse(
             to: prompt.text,
-            schema: schema,
+            schema: schema.generationSchema,
             includeSchemaInPrompt: includeSchemaInPrompt,
             options: options
           )
@@ -229,7 +229,7 @@ enum FoundationModelBridge {
           }
           responseStream = session.streamResponse(
             to: makePrompt(prompt),
-            schema: schema,
+            schema: schema.generationSchema,
             includeSchemaInPrompt: includeSchemaInPrompt,
             options: options
           )
@@ -239,7 +239,7 @@ enum FoundationModelBridge {
         }
         for try await snapshot in responseStream {
           let content = snapshot.content
-          continuation.yield(PartialSnapshot(json: content.jsonString, complete: content.isComplete))
+          continuation.yield(PartialSnapshot(json: schema.json(from: content), complete: content.isComplete))
         }
         continuation.finish()
       } catch {
