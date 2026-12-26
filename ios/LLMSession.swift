@@ -56,7 +56,7 @@ class LLMSession: SharedObject {
   private var toolSchemas: [String: Any] = [:]  // name -> GenerationSchema (type-erased)
   private var sessionInstructions: String?
   private var toolTimeout: TimeInterval = 30
-  private var generationSchema: Any?  // GenerationSchema (type-erased for availability)
+  private var outputSchema: Any?  // OutputSchema (type-erased for availability)
   private var includeSchemaInPrompt: Bool = true
   private var temperature: Double?
   private var maxTokens: Int?
@@ -83,7 +83,7 @@ class LLMSession: SharedObject {
     topK = config.options?.topK
 
     if config.responseFormat == "json", let schemaDict = config.schema {
-      generationSchema = try GenerationSchemaBuilder.build(properties: schemaDict)
+      outputSchema = try GenerationSchemaBuilder.buildOutput(properties: schemaDict, order: config.schemaOrder)
     }
 
     let tools = config.tools ?? []
@@ -250,7 +250,7 @@ class LLMSession: SharedObject {
   ) throws -> (
     generation: ActiveGeneration,
     session: Any,
-    schema: GenerationSchema?,
+    schema: OutputSchema?,
     includeSchemaInPrompt: Bool,
     options: FoundationModels.GenerationOptions
   ) {
@@ -280,7 +280,7 @@ class LLMSession: SharedObject {
     return (
       generation,
       nativeSession,
-      generationSchema as? GenerationSchema,
+      outputSchema as? OutputSchema,
       includeSchemaInPrompt,
       options
     )
@@ -591,7 +591,7 @@ class LLMSession: SharedObject {
     generation: ActiveGeneration,
     session: Any,
     prompt: LocalPrompt,
-    schema: GenerationSchema,
+    schema: OutputSchema,
     includeSchemaInPrompt: Bool,
     options: FoundationModels.GenerationOptions
   ) -> Task<GenerationOutcome, Error> {

@@ -169,6 +169,7 @@ struct SessionConfig: Record {
   @Field var toolTimeout: Double?
   @Field var responseFormat: String?
   @Field var schema: [String: Any]?
+  @Field var schemaOrder: [[String]]?
   @Field var includeSchemaInPrompt: Bool?
 }
 

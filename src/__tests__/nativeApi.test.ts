@@ -313,6 +313,47 @@ describe("native-present API", () => {
     expect(mockRelease).toHaveBeenCalledTimes(1);
   });
 
+  it("sends iOS the field order of each object, including array items", () => {
+    const text = { type: "string" } as const;
+    const schema = {
+      reasoning: text,
+      home: {
+        type: "object",
+        properties: {
+          address: { type: "object", properties: { street: text, city: text } },
+        },
+      },
+      offices: {
+        type: "array",
+        items: {
+          type: "array",
+          items: {
+            type: "object",
+            properties: {
+              address: {
+                type: "object",
+                properties: { floor: text, building: text },
+              },
+            },
+          },
+        },
+      },
+      answer: text,
+    } as const satisfies Schema;
+    createLLMSession({ responseFormat: "json", schema });
+    expect(mockSessionConstructor).toHaveBeenCalledWith({
+      responseFormat: "json",
+      schema,
+      schemaOrder: [
+        ["reasoning", "home", "offices", "answer"],
+        ["address"],
+        ["street", "city"],
+        ["address"],
+        ["floor", "building"],
+      ],
+    });
+  });
+
   it("rejects generated JSON that does not satisfy the schema", async () => {
     mockRespond.mockResolvedValueOnce(JSON.stringify({ count: 1.5 }));
     await expect(
@@ -513,6 +554,7 @@ describe("native-present API", () => {
       expect(mockSessionConstructor).toHaveBeenCalledTimes(1);
       expect(mockSessionConstructor).toHaveBeenCalledWith({
         schema,
+        schemaOrder: [["kind", "rows"], ["value"]],
         responseFormat: "json",
         tools: undefined,
       });
@@ -529,6 +571,7 @@ describe("native-present API", () => {
       expect(mockSessionConstructor).toHaveBeenCalledTimes(1);
       expect(mockSessionConstructor).toHaveBeenCalledWith({
         schema,
+        schemaOrder: [["kind", "rows"], ["value"]],
         responseFormat: "json",
         tools: undefined,
       });

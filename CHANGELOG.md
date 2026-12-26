@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Fix iOS constrained output mixing up fields when nested objects share a name, such as `home.address` and `office.address`.
+- Preserve JavaScript field order in iOS output schemas, streamed snapshots and final JSON. Rebuild the native app to pick up both fixes.
+
 ## 0.11.0 — 2026-11-28
 
 - Support Expo's iOS Swift Package Manager autolinking preview alongside CocoaPods. The SwiftPM path requires `expo` 58.0.19 or later.

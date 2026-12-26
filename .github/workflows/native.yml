@@ -114,6 +114,9 @@ jobs:
       - name: Select Xcode 26.4.1
         run: sudo xcode-select --switch /Applications/Xcode_26.4.1.app
 
+      - name: Test iOS structured output without inference
+        run: tools/native-check/ios-schema.sh
+
       - name: Build package and generate iOS project
         run: tools/native-check/prepare-example.sh ios
 

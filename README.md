@@ -271,7 +271,9 @@ await streamResponse?.('Give me a pasta recipe');
 // completedObject: { name: string; ingredients: string[]; difficulty: 'easy' | 'medium' | 'hard' } | null
 ```
 
-`respond` and `streamResponse` validate the final JSON and reject with `StructuredOutputValidationError` (`ERR_STRUCTURED_OUTPUT_INVALID`) if it does not match. A cancelled stream keeps its partial `streamedObject` and leaves `completedObject` null. `streamedJSON` holds the raw partial JSON.
+On iOS, the native schema, streamed snapshots and final JSON follow JavaScript's `Object.keys()` order for each object, including objects inside arrays. A snapshot can still omit fields that haven't arrived yet.
+
+`respond` and `streamResponse` validate the final JSON and reject with `StructuredOutputValidationError` (`ERR_STRUCTURED_OUTPUT_INVALID`) if it does not match. A cancelled stream keeps its partial `streamedObject` and leaves `completedObject` null. `streamedJSON` holds the current partial JSON.
 
 Schemas are validated before they reach native code; a malformed one throws `SchemaInvalidError` with per-field paths. Call `validateSchema()` yourself when building schemas at runtime.
 
@@ -388,7 +390,7 @@ The [complete API reference](docs/api.md) covers configuration, return types, ev
 
 ## Choosing this library
 
-The package adds no npm runtime dependencies. Its standalone JavaScript bundle is **about 18.0 kB minified / 6.1 kB gzipped**. That measurement retains all public exports and excludes external dependencies, native code, model assets, and Metro/Hermes packaging. Reproduce it with Bun 1.4.5 using `bun run build && bun run check:size`.
+The package adds no npm runtime dependencies. Its standalone JavaScript bundle is **about 17.9 kB minified / 6.1 kB gzipped**. That measurement retains all public exports and excludes external dependencies, native code, model assets, and Metro/Hermes packaging. Reproduce it with Bun 1.4.5 using `bun run build && bun run check:size`.
 
 Existing React Native apps can also use the library with Expo Modules installed. [Expo Modules setup](https://docs.expo.dev/bare/installing-expo-modules/)
 

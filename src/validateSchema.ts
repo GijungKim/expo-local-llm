@@ -270,25 +270,12 @@ export function validateStructuredOutput(
   schema: Schema
 ): SchemaValidationResult {
   const errors: SchemaValidationError[] = [];
-  if (!isPlainObject(value)) {
-    return { ok: false, errors: [{ path: "$", message: "expected object" }] };
-  }
-
-  for (const [key, field] of Object.entries(schema)) {
-    if (!Object.prototype.hasOwnProperty.call(value, key)) {
-      errors.push({
-        path: `$.${key}`,
-        message: "required property is missing",
-      });
-    } else {
-      validateValueField(value[key], field, `$.${key}`, errors);
-    }
-  }
-  for (const key of Object.keys(value)) {
-    if (!Object.prototype.hasOwnProperty.call(schema, key)) {
-      errors.push({ path: `$.${key}`, message: "unexpected property" });
-    }
-  }
+  validateValueField(
+    value,
+    { type: "object", properties: schema },
+    "$",
+    errors
+  );
   return errors.length === 0 ? { ok: true } : { ok: false, errors };
 }
 
